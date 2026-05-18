@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #faf9f7;
+    --bg-alt: #f3f0eb;
+    --text: #1a1a1a;
+    --text-muted: #7a7671;
+    --accent: #c27853;
+    --accent-deep: #9e5d3d;
+    --accent-light: #f0e2d8;
+    --border: #e8e4df;
+    --white: #ffffff;
+    --card-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Navigation ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 64px; height: 72px;
+    background: rgba(250,249,247,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  nav.scrolled { border-bottom-color: var(--border); }
+  .nav-logo { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: 0.06em; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-muted); font-size: 14px;
+    transition: color 0.25s; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+    background: var(--accent); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 120px 64px 80px;
+  }
+  .hero-inner { max-width: 720px; text-align: center; }
+  .hero-eyebrow {
+    font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-size: 64px; font-weight: 300; line-height: 1.2; letter-spacing: 0.04em;
+    margin-bottom: 24px;
+  }
+  .hero h1 em {
+    font-style: normal; color: var(--accent);
+    background: linear-gradient(180deg, transparent 60%, var(--accent-light) 60%);
+  }
+  .hero-desc {
+    font-size: 17px; color: var(--text-muted); line-height: 2;
+    max-width: 520px; margin: 0 auto 48px;
+  }
+  .hero-scroll {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 0.15em; color: var(--text-muted);
+    cursor: pointer; background: none; border: none;
+  }
+  .hero-scroll span {
+    display: block; width: 1px; height: 40px; background: var(--border);
+    margin-top: 8px;
+  }
+
+  /* ── Section Shared ── */
+  section { padding: 120px 64px; }
+  .section-tag {
+    display: inline-block; font-size: 12px; letter-spacing: 0.2em;
+    color: var(--accent); margin-bottom: 16px;
+    padding: 4px 14px; border: 1px solid var(--accent-light); border-radius: 100px;
+  }
+  .section-title {
+    font-size: 40px; font-weight: 300; letter-spacing: 0.04em; margin-bottom: 56px;
+  }
+
+  /* ── About ── */
+  .about { background: var(--white); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    max-width: 1040px; margin: 0 auto; align-items: start;
+  }
+  .about-text p { color: var(--text-muted); font-size: 15px; margin-bottom: 20px; }
+  .about-text p:last-child { margin-bottom: 0; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .stat { border-left: 2px solid var(--accent); padding-left: 20px; }
+  .stat-number { font-size: 36px; font-weight: 300; color: var(--accent); }
+  .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── Portfolio ── */
+  .portfolio { background: var(--bg); }
+  .portfolio-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    max-width: 1120px; margin: 0 auto;
+  }
+  .work-card {
+    background: var(--white); border-radius: 4px; overflow: hidden;
+    box-shadow: var(--card-shadow); transition: transform 0.35s, box-shadow 0.35s;
+    cursor: pointer;
+  }
+  .work-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+  .work-img {
+    height: 240px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; letter-spacing: 0.08em; color: rgba(255,255,255,0.7);
+  }
+  .work-card:nth-child(1) .work-img { background: linear-gradient(135deg, #c27853, #d9a98b); }
+  .work-card:nth-child(2) .work-img { background: linear-gradient(135deg, #7b8b7b, #a3b5a3); }
+  .work-card:nth-child(3) .work-img { background: linear-gradient(135deg, #8b7b6b, #b5a393); }
+  .work-card:nth-child(4) .work-img { background: linear-gradient(135deg, #6b7b8b, #93a3b5); }
+  .work-card:nth-child(5) .work-img { background: linear-gradient(135deg, #9b8b7b, #c3b5a3); }
+  .work-card:nth-child(6) .work-img { background: linear-gradient(135deg, #7b6b5b, #a39383); }
+  .work-info { padding: 24px; }
+  .work-info h3 { font-size: 17px; font-weight: 500; margin-bottom: 6px; }
+  .work-info p { font-size: 13px; color: var(--text-muted); }
+
+  /* ── Contact ── */
+  .contact { background: var(--white); }
+  .contact-inner {
+    max-width: 880px; margin: 0 auto; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .contact-info h3 { font-size: 22px; font-weight: 500; margin-bottom: 12px; }
+  .contact-info p { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+  .contact-list { list-style: none; }
+  .contact-list li {
+    font-size: 14px; color: var(--text-muted); padding: 10px 0;
+    border-bottom: 1px solid var(--border); display: flex; gap: 12px;
+  }
+  .contact-list li::before {
+    content: ''; display: block; width: 4px; height: 4px;
+    border-radius: 50%; background: var(--accent); margin-top: 10px; flex-shrink: 0;
+  }
+  .qr-area {
+    text-align: center;
+  }
+  .qr-wrapper {
+    display: inline-block; background: var(--bg); padding: 32px; border-radius: 4px;
+    box-shadow: var(--card-shadow);
+  }
+  .qr-wrapper img {
+    width: 180px; height: 180px; display: block;
+  }
+  .qr-label {
+    font-size: 12px; color: var(--text-muted); margin-top: 16px; letter-spacing: 0.08em;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 40px 64px;
+    font-size: 12px; color: var(--text-muted); letter-spacing: 0.06em;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    .hero h1 { font-size: 40px; }
+    section { padding: 80px 24px; }
+    .section-title { font-size: 30px; }
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .portfolio-grid { grid-template-columns: 1fr 1fr; }
+    .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+  }
+  @media (max-width: 480px) {
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav id="nav">
+  <div class="nav-logo">WONG</div>
+  <ul class="nav-links">
+    <li><a href="#about">关于</a></li>
+    <li><a href="#works">作品</a></li>
+    <li><a href="#contact">联系</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Visual Designer</p>
+    <h1>用视觉<em>讲述</em>故事<br>以设计<em>传递</em>温度</h1>
+    <p class="hero-desc">
+      我是一名视觉设计师，专注于品牌设计、UI/UX与数字艺术。<br>
+      相信好的设计不止于好看，更在于沟通与共鸣。
+    </p>
+    <button class="hero-scroll" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+      了解更多
+      <span></span>
+    </button>
+  </div>
+</section>
+
+<!-- About -->
+<section class="about" id="about">
+  <div style="max-width:1040px;margin:0 auto;">
+    <span class="section-tag">01 / 关于我</span>
+    <h2 class="section-title">自我介绍</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>
+        我是王，一名现居上海的自由视觉设计师。过去十年，我一直致力于为品牌与产品注入独特的视觉语言——从品牌标识到数字界面，从包装到电商视觉。
+      </p>
+      <p>
+        我毕业于计算机院校视觉传达专业，曾就职于多家一线设计咨询公司，服务过科技、新消费、文化艺术、电商等领域的客户。目前以独立设计师身份与品牌、工作室进行项目合作。
+      </p>
+      <p>
+        在设计之外，我热衷摄影与手作。这些手工创作的过程，不断滋养着我对形态、质感与色彩的感知力，也让我始终对「美」保持谦卑与好奇。
+      </p>
+    </div>
+    <div class="about-stats">
+      <div class="stat">
+        <div class="stat-number">10+</div>
+        <div class="stat-label">年设计经验</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">80+</div>
+        <div class="stat-label">完成项目</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">30+</div>
+        <div class="stat-label">合作品牌</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">12</div>
+        <div class="stat-label">设计奖项</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section class="portfolio" id="works">
+  <div style="max-width:1120px;margin:0 auto;">
+    <span class="section-tag">02 / 作品展示</span>
+    <h2 class="section-title">精选作品</h2>
+  </div>
+  <div class="portfolio-grid">
+    <div class="work-card">
+      <div class="work-img">品牌视觉</div>
+      <div class="work-info">
+        <h3>山舍茶集 · 品牌全案</h3>
+        <p>品牌策略 / 视觉识别 / 包装设计</p>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-img">数字产品</div>
+      <div class="work-info">
+        <h3>FlowMind · App 设计</h3>
+        <p>UI/UX 设计 / 交互动效 / 设计系统</p>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-img">空间视觉</div>
+      <div class="work-info">
+        <h3>云谷美术馆 · 展览视觉</h3>
+        <p>空间导视 / 海报设计 / 数字媒体</p>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-img">书籍设计</div>
+      <div class="work-info">
+        <h3>《匠人之心》· 书籍装帧</h3>
+        <p>封面设计 / 内页排版 / 插图绘制</p>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-img">包装设计</div>
+      <div class="work-info">
+        <h3>初⽣ · 护肤包装系列</h3>
+        <p>产品包装 / 瓶型设计 / 礼盒结构</p>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-img">品牌插画</div>
+      <div class="work-info">
+        <h3>二十四节气 · 插画系列</h3>
+        <p>商业插画 / 文创衍生 / 社交传播</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact" id="contact">
+  <div style="max-width:880px;margin:0 auto;">
+    <span class="section-tag">03 / 联系方式</span>
+    <h2 class="section-title">期待与你交流</h2>
+  </div>
+  <div class="contact-inner">
+    <div class="contact-info">
+      <h3>商务合作 & 项目咨询</h3>
+      <p>
+        无论是有趣的项目合作，还是只是想打个招呼，都欢迎随时联系。让我们一起创造些不一样的东西。
+      </p>
+      <ul class="contact-list">
+        <li>微信 / WeChat：designer_WONG</li>
+        <li>邮箱 / Email：WONG.design@example.com</li>
+        <li>所在城市：中国 · 上海</li>
+      </ul>
+    </div>
+    <div class="qr-area">
+      <div class="qr-wrapper">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://u.wechat.com/designer_lin&bgcolor=f3f0eb&color=2b2b2b" alt="微信二维码" width="180" height="180">
+        <p class="qr-label">扫码添加微信</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  2026 &copy; Lin Design. All rights reserved.
+</footer>
+
+<script>
+// ── Nav scroll effect ──
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+</script>
+
+</body>
+</html>
